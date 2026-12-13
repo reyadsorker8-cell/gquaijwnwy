@@ -1,0 +1,804 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MD SHAKIL</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700;900&family=JetBrains+Mono:wght@700;800&display=swap');
+
+:root {
+  --accent: #ff0055;
+  --gold: #ffd700;
+  --neon-green: #00ff88;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #08080c;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Full-Screen Interactive Website Layer Underneath */
+.game-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: #0c0c12;
+  pointer-events: auto;
+}
+
+.iframe-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #1c0c16 0%, #07070a 85%);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  text-align: center;
+  padding: 20px;
+  z-index: 0;
+}
+
+.open-site-link {
+  margin-top: 10px;
+  padding: 7px 16px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #ff0055, #ff5500);
+  color: #fff;
+  font-size: 10px;
+  text-decoration: none;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 14px rgba(255, 0, 85, 0.5);
+}
+
+iframe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+/* Prevent iframe from capturing pointer events ONLY during active drag */
+body.is-dragging iframe {
+  pointer-events: none !important;
+}
+
+/* Quick Bottom-Right Fallback Pill in case browser blocks iframe embedding */
+.quick-launch-bar {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.quick-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 15, 20, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 51, 0, 0.65);
+  color: #ffd700;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 20px;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Animations */
+@keyframes border-glow {
+  0%, 100% {
+    box-shadow:
+      0 -5px 12px #ff0000,
+      5px 0 14px #ff6600,
+      0 5px 16px #ff3300,
+      -5px 0 14px #ff0000;
+  }
+  50% {
+    box-shadow:
+      0 -8px 16px #ff3300,
+      8px 0 18px #ff0000,
+      0 8px 18px #ff6600,
+      -8px 0 18px #ff0000;
+  }
+}
+
+@keyframes shine {
+  0% { background-position: -90px; }
+  100% { background-position: 130px; }
+}
+
+@keyframes logo-badge-glow {
+  0%, 100% {
+    box-shadow: 0 0 10px #ff0000, 0 0 18px rgba(255, 51, 0, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 14px #ffd700, 0 0 26px rgba(0, 255, 136, 0.7);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+@keyframes cyber-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes scan-beam {
+  0% { top: 0%; opacity: 0.2; }
+  50% { top: 88%; opacity: 1; }
+  100% { top: 0%; opacity: 0.2; }
+}
+
+@keyframes granted-pulse {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Compact Floating Draggable Widget Overlaid Above Website */
+.tool-box {
+  position: fixed;
+  top: 55px;
+  left: 20px;
+  width: 175px;
+  z-index: 9999;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.tool-box:active {
+  cursor: grabbing;
+}
+
+.main-card {
+  background: linear-gradient(180deg, rgba(18, 18, 24, 0.95), rgba(32, 32, 40, 0.95));
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 9px 8px 9px;
+  text-align: center;
+  border: 2px solid #ff3300;
+  animation: border-glow 2.2s infinite linear;
+  position: relative;
+  overflow: visible;
+}
+
+/* Top Circular/Rounded-Square Logo Badge */
+.rocket-badge {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  border: 2px solid #ff3300;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e5e9f0 75%, #cfd6e0 100%);
+  animation: logo-badge-glow 2.2s ease-in-out infinite;
+  z-index: 10;
+}
+
+.rocket-badge img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Header Name */
+.header-name {
+  font-size: 12px;
+  margin-top: 28px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  background: linear-gradient(90deg, #ffd700, #ffffff, #ffd700);
+  background-size: 80%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 2s infinite linear;
+}
+
+/* Login Section */
+#login-section {
+  padding: 2px 2px 0;
+}
+
+.input-field {
+  width: 92%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #ff0055;
+  margin-bottom: 7px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  background: #09090d;
+  color: #fff;
+  outline: none;
+  user-select: text;
+  pointer-events: auto;
+}
+
+.input-field:focus {
+  border-color: #ffd700;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.45);
+}
+
+.shake-error {
+  animation: shake 0.3s ease-in-out;
+  border-color: #ff1a1a !important;
+}
+
+.login-btn {
+  width: 92%;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: none;
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(90deg, #ff0055, #ff5500);
+  box-shadow: 0 3px 10px rgba(255, 0, 85, 0.5);
+}
+
+.login-btn:active {
+  transform: scale(0.95);
+}
+
+/* Futuristic Post-Login Cyber Scan & Unlock Animation */
+#unlock-animation {
+  display: none;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 6px;
+  border-radius: 10px;
+  background: radial-gradient(circle, rgba(0, 255, 136, 0.16) 0%, rgba(12, 12, 18, 0.96) 85%);
+  border: 1px solid rgba(0, 255, 136, 0.5);
+  overflow: hidden;
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00ff88, #ffd700, #00ff88, transparent);
+  box-shadow: 0 0 8px #00ff88;
+  animation: scan-beam 0.85s ease-in-out infinite;
+}
+
+.cyber-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0, 255, 136, 0.25);
+  border-top-color: #00ff88;
+  border-right-color: #ffd700;
+  animation: cyber-spin 0.65s linear infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.cyber-core {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #00ff88;
+  box-shadow: 0 0 12px #00ff88;
+}
+
+.granted-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #00ff88;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.8);
+  animation: granted-pulse 0.4s ease-out forwards;
+}
+
+/* Dashboard Prediction Display */
+#dashboard-section {
+  display: none;
+  animation: granted-pulse 0.35s ease-out forwards;
+}
+
+.ticket-area {
+  background: #121217;
+  border-radius: 10px;
+  padding: 7px 6px;
+  border: 1px solid #343440;
+}
+
+.signal-label {
+  font-size: 7.5px;
+  color: #ffd700;
+  letter-spacing: 0.7px;
+  font-weight: 700;
+}
+
+.prediction-display {
+  font-size: 20px;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--neon-green);
+  text-shadow: 0 0 12px rgba(0, 255, 136, 0.65);
+  margin: 1px 0 3px;
+  transition: transform 0.2s ease;
+}
+
+.timer-info {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  color: #bbb;
+  border-top: 1px solid #2b2b35;
+  padding-top: 4px;
+}
+
+.next-btn {
+  width: 100%;
+  margin-top: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: none;
+  font-weight: 900;
+  font-size: 8.5px;
+  color: #05140c;
+  background: linear-gradient(90deg, #00ff88, #00cc6a);
+  cursor: pointer;
+}
+
+.next-btn:active {
+  transform: scale(0.95);
+}
+
+.notice-text {
+  font-size: 8px;
+  margin-top: 5px;
+  font-weight: bold;
+  background: linear-gradient(90deg, #ffd700, #fff, #ffd700);
+  background-size: 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 2s linear infinite;
+}
+
+.btn-group {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+  justify-content: center;
+}
+
+.btn {
+  flex: 1;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 900;
+  font-size: 8.5px;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: scale(0.94);
+}
+
+.hide-btn {
+  background: #3a3a45;
+  color: #fff;
+}
+
+.exit-btn {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Popup Notice */
+.popup-notice {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #111;
+  border: 2px solid #ff3300;
+  padding: 9px 15px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  z-index: 10001;
+  box-shadow: 0 0 18px rgba(255, 0, 0, 0.75);
+  display: none;
+  pointer-events: none;
+}
+
+.popup-notice span {
+  background: linear-gradient(90deg, #ff3300, #ffd700, #ff3300);
+  background-size: 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 1.5s linear infinite;
+}
+
+/* Minimized Edge Pill (Draggable & Tappable) */
+#mini-icon {
+  position: fixed;
+  top: 130px;
+  left: 0px;
+  width: 38px;
+  height: 38px;
+  background: radial-gradient(circle, #ffffff 0%, #e5e9f0 100%);
+  border-radius: 0 50% 50% 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  box-shadow: 0 0 14px #ff0055, 0 0 22px rgba(255, 51, 0, 0.7);
+  border: 2px solid #ff3300;
+  padding: 4px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+#mini-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Full-Screen Background Website Container -->
+<div class="game-container">
+  <div class="iframe-fallback">
+    <div>2222BET24 PORTAL</div>
+    <div style="font-size:9px;margin-top:4px;opacity:0.7;">If preview blocks external iframe, tap below:</div>
+    <a class="open-site-link" href="https://www.2222bet24.com/?r=zud1590" target="_blank" rel="noopener">OPEN 2222BET24</a>
+  </div>
+  <iframe
+    id="siteFrame"
+    src="https://www.2222bet24.com/?r=zud1590"
+    title="2222bet24"
+    allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+    sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox">
+  </iframe>
+</div>
+
+<!-- Quick External Open Pill in Bottom Corner -->
+<div class="quick-launch-bar">
+  <a class="quick-launch-btn" href="https://www.2222bet24.com/?r=zud1590" target="_blank" rel="noopener">↗ 2222BET24</a>
+</div>
+
+<!-- Popup Alert -->
+<div class="popup-notice" id="popupNotice">
+  <span id="popupText">WRONG PASSWORD!</span>
+</div>
+
+<!-- Minimized Draggable Edge Pill -->
+<div id="mini-icon" title="Tap to Open MD SHAKIL">
+  <img id="miniLogoImg" alt="Logo">
+</div>
+
+<!-- Compact Floating Draggable Widget Overlaid Above Website -->
+<div class="tool-box" id="dragBox">
+  <div class="main-card">
+
+    <!-- Top Glowing Monogram Badge -->
+    <div class="rocket-badge">
+      <img id="badgeLogoImg" alt="MD SHAKIL Logo">
+    </div>
+
+    <!-- Header Text -->
+    <div class="header-name">MD SHAKIL</div>
+
+    <!-- Login Section -->
+    <div id="login-section">
+      <input type="password" id="password-input" class="input-field" placeholder="PASSWORD" autocomplete="off">
+      <button type="button" class="login-btn" id="loginBtn">LOGIN</button>
+      <div class="notice-text">ENTER KEY TO UNLOCK</div>
+    </div>
+
+    <!-- Futuristic Unlock Scan Animation -->
+    <div id="unlock-animation">
+      <div class="scan-line"></div>
+      <div class="cyber-ring">
+        <div class="cyber-core"></div>
+      </div>
+      <div class="granted-text" id="grantedText">SCANNING KEY...</div>
+    </div>
+
+    <!-- Live Prediction Dashboard -->
+    <div id="dashboard-section">
+      <div class="ticket-area">
+        <div class="signal-label">NEXT CRASH SIGNAL</div>
+        <div class="prediction-display" id="predictionVal">2.45x</div>
+        <div class="timer-info" id="timerInfo">NEXT IN: 15s</div>
+        <button type="button" class="next-btn" id="nextSignalBtn">NEXT SIGNAL</button>
+      </div>
+      <div class="notice-text">VIP ACTIVE • 99%</div>
+      <div class="btn-group">
+        <button type="button" class="btn hide-btn" id="hideBtn">HIDE</button>
+        <button type="button" class="btn exit-btn" id="exitBtn">EXIT</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  // Guaranteed-Visible Inline SVG Data-URI Matching Uploaded Blue-to-Green Leaf + Growth Arrow Monogram
+  const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130">
+    <defs>
+      <linearGradient id="g" x1="15%" y1="95%" x2="85%" y2="5%">
+        <stop offset="0%" stop-color="#0062c4"/>
+        <stop offset="48%" stop-color="#00b2a9"/>
+        <stop offset="100%" stop-color="#14dc8c"/>
+      </linearGradient>
+    </defs>
+    <path d="M58 46 C58 29, 48 18, 29 16 C31 30, 42 36, 54 36 C55 40, 55 43, 55 46 Z" fill="url(#g)"/>
+    <path d="M59 43 C59 22, 72 9, 93 7 C91 25, 78 33, 64 33 C63 37, 62 40, 62 43 Z" fill="url(#g)"/>
+    <path d="M54 58 L39 42 C22 57, 21 82, 38 92 C48 98, 59 92, 67 83 L60 76 C53 84, 46 86, 41 82 C33 76, 34 62, 44 53 L50 61 Z" fill="url(#g)"/>
+    <path d="M68 62 L75 55 L93 72 C105 83, 102 98, 89 102 C80 104, 71 99, 65 92 L71 86 C76 91, 82 93, 86 91 C92 88, 92 81, 85 74 Z" fill="url(#g)"/>
+    <path d="M56 115 C64 113, 69 106, 71 97 L62 93 C60 101, 57 106, 53 108 Z" fill="url(#g)"/>
+    <path d="M39 117 C56 115, 62 100, 67 84 C72 68, 82 57, 94 48 L95 62 L106 68 L106 33 L71 33 L79 44 L86 43 C73 53, 62 66, 57 83 C52 97, 48 106, 39 107 Z" fill="url(#g)"/>
+  </svg>`;
+
+  const logoDataUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_SVG);
+  document.getElementById("badgeLogoImg").src = logoDataUri;
+  document.getElementById("miniLogoImg").src = logoDataUri;
+
+  const CORRECT_PASS = "999";
+  const dragBox = document.getElementById("dragBox");
+  const miniIcon = document.getElementById("mini-icon");
+  const loginSection = document.getElementById("login-section");
+  const unlockAnimation = document.getElementById("unlock-animation");
+  const grantedText = document.getElementById("grantedText");
+  const dashboardSection = document.getElementById("dashboard-section");
+
+  const passwordInput = document.getElementById("password-input");
+  const loginBtn = document.getElementById("loginBtn");
+  const hideBtn = document.getElementById("hideBtn");
+  const exitBtn = document.getElementById("exitBtn");
+  const nextSignalBtn = document.getElementById("nextSignalBtn");
+
+  const predictionVal = document.getElementById("predictionVal");
+  const timerInfo = document.getElementById("timerInfo");
+  const popupNotice = document.getElementById("popupNotice");
+  const popupText = document.getElementById("popupText");
+
+  let countdownInterval = null;
+  let secondsLeft = 15;
+
+  function showPopup(msg) {
+    popupText.textContent = msg;
+    popupNotice.style.display = "block";
+    setTimeout(() => {
+      popupNotice.style.display = "none";
+    }, 1400);
+  }
+
+  function generateMultiplier() {
+    const r = Math.random();
+    let val;
+    if (r < 0.55) val = (1.20 + Math.random() * 1.60).toFixed(2);
+    else if (r < 0.88) val = (2.30 + Math.random() * 3.70).toFixed(2);
+    else val = (6.00 + Math.random() * 9.00).toFixed(2);
+
+    predictionVal.style.transform = "scale(1.16)";
+    predictionVal.textContent = val + "x";
+    setTimeout(() => {
+      predictionVal.style.transform = "scale(1)";
+    }, 180);
+  }
+
+  function startSignalTimer() {
+    clearInterval(countdownInterval);
+    secondsLeft = 15;
+    timerInfo.textContent = `NEXT IN: ${secondsLeft}s`;
+
+    countdownInterval = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        generateMultiplier();
+        secondsLeft = 15;
+      }
+      timerInfo.textContent = `NEXT IN: ${secondsLeft}s`;
+    }, 1000);
+  }
+
+  function handleLogin() {
+    const entered = passwordInput.value.trim();
+    if (entered === CORRECT_PASS) {
+      loginSection.style.display = "none";
+      unlockAnimation.style.display = "flex";
+      grantedText.textContent = "SCANNING KEY...";
+
+      setTimeout(() => {
+        grantedText.textContent = "ACCESS GRANTED";
+      }, 750);
+
+      setTimeout(() => {
+        unlockAnimation.style.display = "none";
+        dashboardSection.style.display = "block";
+        generateMultiplier();
+        startSignalTimer();
+      }, 1550);
+    } else {
+      passwordInput.classList.remove("shake-error");
+      void passwordInput.offsetWidth;
+      passwordInput.classList.add("shake-error");
+      passwordInput.value = "";
+      showPopup("WRONG PASSWORD!");
+    }
+  }
+
+  loginBtn.addEventListener("click", handleLogin);
+  passwordInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleLogin();
+  });
+
+  nextSignalBtn.addEventListener("click", () => {
+    generateMultiplier();
+    startSignalTimer();
+  });
+
+  hideBtn.addEventListener("click", () => {
+    const rect = dragBox.getBoundingClientRect();
+    dragBox.style.display = "none";
+    miniIcon.style.display = "flex";
+    miniIcon.style.top = Math.max(10, Math.min(rect.top, window.innerHeight - 46)) + "px";
+  });
+
+  exitBtn.addEventListener("click", () => {
+    clearInterval(countdownInterval);
+    dashboardSection.style.display = "none";
+    passwordInput.value = "";
+    loginSection.style.display = "block";
+  });
+
+  // Smooth Touch & Mouse Dragging Anywhere Across Screen
+  function makeDraggable(el, onTapCallback) {
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0, startY = 0;
+    let initLeft = 0, initTop = 0;
+
+    function dragStart(e) {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+      isDragging = true;
+      hasMoved = false;
+      document.body.classList.add("is-dragging");
+
+      const rect = el.getBoundingClientRect();
+      el.style.left = rect.left + "px";
+      el.style.top = rect.top + "px";
+
+      const pt = e.touches ? e.touches[0] : e;
+      startX = pt.clientX;
+      startY = pt.clientY;
+      initLeft = rect.left;
+      initTop = rect.top;
+    }
+
+    function dragMove(e) {
+      if (!isDragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - startX;
+      const dy = pt.clientY - startY;
+
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        hasMoved = true;
+      }
+
+      if (e.cancelable) e.preventDefault();
+
+      const maxLeft = window.innerWidth - el.offsetWidth;
+      const maxTop = window.innerHeight - el.offsetHeight;
+      const minTop = el === dragBox ? 32 : 4;
+
+      el.style.left = Math.max(2, Math.min(initLeft + dx, maxLeft - 2)) + "px";
+      el.style.top = Math.max(minTop, Math.min(initTop + dy, maxTop - 2)) + "px";
+    }
+
+    function dragEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      document.body.classList.remove("is-dragging");
+
+      if (!hasMoved && typeof onTapCallback === "function") {
+        onTapCallback();
+      }
+    }
+
+    el.addEventListener("mousedown", dragStart);
+    document.addEventListener("mousemove", dragMove);
+    document.addEventListener("mouseup", dragEnd);
+
+    el.addEventListener("touchstart", dragStart, { passive: false });
+    document.addEventListener("touchmove", dragMove, { passive: false });
+    document.addEventListener("touchend", dragEnd);
+  }
+
+  makeDraggable(dragBox);
+
+  makeDraggable(miniIcon, () => {
+    miniIcon.style.display = "none";
+    dragBox.style.display = "block";
+    const maxLeft = window.innerWidth - dragBox.offsetWidth;
+    const maxTop = window.innerHeight - dragBox.offsetHeight;
+    const curLeft = parseFloat(dragBox.style.left) || 20;
+    const curTop = parseFloat(dragBox.style.top) || 55;
+    dragBox.style.left = Math.max(4, Math.min(curLeft, maxLeft - 4)) + "px";
+    dragBox.style.top = Math.max(34, Math.min(curTop, maxTop - 4)) + "px";
+  });
+
+  window.addEventListener("resize", () => {
+    if (dragBox.style.display !== "none") {
+      const rect = dragBox.getBoundingClientRect();
+      const maxLeft = window.innerWidth - dragBox.offsetWidth;
+      const maxTop = window.innerHeight - dragBox.offsetHeight;
+      dragBox.style.left = Math.max(2, Math.min(rect.left, maxLeft - 2)) + "px";
+      dragBox.style.top = Math.max(32, Math.min(rect.top, maxTop - 2)) + "px";
+    }
+  });
+})();
+</script>
+</body>
+</html>
+```
